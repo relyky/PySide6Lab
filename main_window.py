@@ -1,16 +1,26 @@
 import logging
 import asyncio
 from PySide6.QtWidgets import QMainWindow
-from claude_agent_sdk import ClaudeSDKClient, AssistantMessage, TextBlock
+from claude_agent_sdk import ClaudeSDKClient, AssistantMessage, TextBlock, ClaudeAgentOptions
 from main_window_ui import Ui_MainWindow
 
 class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
         self.setupUi(self)
+        
+        system_prompt = """
+You are a professional assistant whose native language is Taiwanese Traditional Chinese (zh-TW).
+
+**Response Principles**:
+
+- Demonstrate your work process.
+- Omit greetings and small talk.
+"""
+        options = ClaudeAgentOptions(system_prompt=system_prompt)
 
         # 初始化持久的 ClaudeSDKClient
-        self.client = ClaudeSDKClient()
+        self.client = ClaudeSDKClient(options)
         self.client_connected = False
 
         # 連接按鈕點擊事件
