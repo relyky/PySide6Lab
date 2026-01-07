@@ -1,2 +1,2 @@
 
-uv run pyside6-uic xxx.ui -o xxx.py
+> uv run convert_ui.py

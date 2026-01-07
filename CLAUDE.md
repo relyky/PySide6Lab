@@ -25,11 +25,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### 檔案結構
 - `main.py`: 應用程式入口與主視窗邏輯
+- `main_window.py`: 主視窗類別定義
 - `main_window.ui`: Qt Designer 設計檔
 - `main_window_ui.py`: 由 .ui 檔編譯產生的 Python 程式碼
 
-### UI 設計模式
-使用 Qt Designer 編輯 `main_window.ui`，透過 `pyside6-uic` 編譯為 Python 程式碼後匯入使用。
+### UI 設計流程
+1. 使用 Qt Designer (`pyside6-designer`) 編輯 `main_window.ui`
+2. 修改後需手動轉換為 Python 程式碼
+
+UI 轉換指令（需在 PowerShell 或 CMD 執行）：
+透過 Python 腳本執行全部 ui 檔轉換
+```
+uv run convert_ui.py
+```
+或直接呼叫工具一個一個轉換
+```
+.venv\Scripts\pyside6-uic.exe main_window.ui -o main_window_ui.py
+```
+
+注意：Windows 環境下 Git Bash 可能無法正確執行 `.exe` 檔案，建議使用 PowerShell 或 CMD。
 
 ### 異步支援
 使用 `qasync` 整合 Qt 事件循環與 asyncio，支援在 Qt 應用中執行異步操作。

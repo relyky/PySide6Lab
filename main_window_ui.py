@@ -15,10 +15,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QMainWindow, QPlainTextEdit, QPushButton,
-    QSizePolicy, QStatusBar, QWidget)
+from PySide6.QtWidgets import (QApplication, QMainWindow, QPlainTextEdit, QProgressBar,
+    QPushButton, QSizePolicy, QStatusBar, QWidget)
 
-class MainWindow_Ui(object):
+class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
@@ -27,10 +27,10 @@ class MainWindow_Ui(object):
         self.centralwidget.setObjectName(u"centralwidget")
         self.btnSend = QPushButton(self.centralwidget)
         self.btnSend.setObjectName(u"btnSend")
-        self.btnSend.setGeometry(QRect(480, 440, 82, 26))
+        self.btnSend.setGeometry(QRect(480, 460, 82, 26))
         self.inputText = QPlainTextEdit(self.centralwidget)
         self.inputText.setObjectName(u"inputText")
-        self.inputText.setGeometry(QRect(40, 370, 521, 64))
+        self.inputText.setGeometry(QRect(40, 380, 521, 64))
         self.resultText = QPlainTextEdit(self.centralwidget)
         self.resultText.setObjectName(u"resultText")
         self.resultText.setGeometry(QRect(10, 10, 591, 351))
@@ -41,6 +41,11 @@ class MainWindow_Ui(object):
         self.resultText.setSizePolicy(sizePolicy)
         self.resultText.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         self.resultText.setReadOnly(True)
+        self.progressBar = QProgressBar(self.centralwidget)
+        self.progressBar.setObjectName(u"progressBar")
+        self.progressBar.setGeometry(QRect(40, 360, 521, 23))
+        self.progressBar.setValue(0)
+        self.progressBar.setTextVisible(False)
         MainWindow.setCentralWidget(self.centralwidget)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
