@@ -1,14 +1,22 @@
 import logging
 import asyncio
 import sys
+from typing import Literal
 from PySide6.QtWidgets import QMainWindow
 from claude_agent_sdk import ClaudeSDKClient, AssistantMessage, TextBlock, ClaudeAgentOptions
 from main_window_ui import Ui_MainWindow
+
+# 定義類型 MsgOwner
+OwnerType = Literal['You', 'Claude', 'System']
 
 class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
         self.setupUi(self)
+        
+        # 用於 display_message 函式
+        self.display_latest_owner = None
+        self.display_latest_turn_num = None
         
         system_prompt = """
 You are a professional assistant whose native language is Taiwanese Traditional Chinese (zh-TW).
@@ -41,13 +49,14 @@ You are a professional assistant whose native language is Taiwanese Traditional 
             return
   
         # 送出 prmopt
-        await self.process_query(cleaned_input)
+        self.turn_count += 1
+        await self.process_query(cleaned_input, self.turn_count)
 
         # 清空輸入框
         self.inputText.clear()
         
         # 等待結果
-        await self.process_response()
+        await self.process_response(self.turn_count)
 
     async def _ensure_client_connected(self):
         """確保 client 已連接"""
@@ -55,40 +64,41 @@ You are a professional assistant whose native language is Taiwanese Traditional 
             await self.client.connect()
             self.client_connected = True
 
-    async def process_query(self, prompt: str):
-        """送出 prompt 給 Claude 進行處理"""
+    async def process_query(self, prompt: str, turn_num: int):
+        """送出 prompt 給 Claude 進行處理"""        
+        try:
+            logging.info(f"收到訊息: {prompt}")
         
-        logging.info(f"收到訊息: {prompt}")
-        
-        # UX 防呆
-        self.btnSend.setEnabled(False)
+            # UX 防呆
+            self.btnSend.setEnabled(False)
 
-        # 確保 client 已連接
-        await self._ensure_client_connected()
+            # 確保 client 已連接
+            await self._ensure_client_connected()
 
-		# 顯示輸入收到訊息
-        self.resultText.appendPlainText(f"[Turn {self.turn_count + 1}] 😀 You:")
-        self.resultText.appendPlainText(prompt + "\n")
+		    # 顯示輸入收到訊息: [Turn {trun_num}] 😀 You:
+            self.display_message('You', turn_num, prompt)
 
-        # 發送查詢（在同一個會話中）
-        await self.client.query(prompt)
-        self.turn_count += 1
-        
-        # UX 防呆
-        self.btnSend.setEnabled(True)
+            # 發送查詢（在同一個會話中）
+            await self.client.query(prompt)
+        except Exception as e:
+            logging.exception('出現例外! ' + str(e))
+            self.display_message('System', turn_num, f"出現例外! {e}")
+        finally:
+            # UX 防呆
+            self.btnSend.setEnabled(True)        
                         
-    async def process_response(self):
+    async def process_response(self, turn_num: int):
         """處理 Claude 的回應並顯示即時進度"""
         # Activate loading indicator
         self.progressBar.setRange(0, 0)  # loading
         
-        self.resultText.appendPlainText(f"[Turn {self.turn_count}] 💭 Claude: ")        
+        # self.resultText.appendPlainText(f"[Turn {turn_num}] 💭 Claude: ")
         async for message in self.client.receive_response():
             if isinstance(message, AssistantMessage):
                 for block in message.content:
                     if isinstance(block, TextBlock):
-						# 顯示到結果區域
-                        self.resultText.appendPlainText(block.text)
+						# 顯示到結果區域: [Turn {turn_num}] 💭 Claude:
+                        self.display_message('Claude', turn_num, block.text)
                         logging.info(f"回應訊息 [TextBlock]: {block.text}")
     
         # Deactivate loading indicator
@@ -114,3 +124,19 @@ You are a professional assistant whose native language is Taiwanese Traditional 
         # 清理完成，直接終止程式
         logging.info("退出應用。")
         sys.exit(0)
+
+    def display_message(self, owner: OwnerType, turn_num: int, text_message: str):
+        """用於統一顯示結果訊息"""
+        title_changed = False
+        if self.display_latest_owner is None or self.display_latest_owner != owner or self.display_latest_turn_num != turn_num:
+            self.display_latest_owner = owner
+            self.display_latest_turn_num = turn_num
+            title_changed = True
+        
+        # Determine the owner: 💭 Claude, 😀 You, 💀 System.    
+        if title_changed:
+            self.resultText.appendPlainText(f"[Turn {turn_num}] {"😀 You: " if owner == "You" else "💭 Claude: " if owner == "Claude" else "💀 System: "}")
+        
+        # Display message    
+        self.resultText.appendPlainText(text_message)
+        
