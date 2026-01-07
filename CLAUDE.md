@@ -47,3 +47,18 @@ uv run convert_ui.py
 
 ### 異步支援
 使用 `qasync` 整合 Qt 事件循環與 asyncio，支援在 Qt 應用中執行異步操作。
+
+### Claude Agent SDK 整合
+
+#### 連續對話模式
+應用程式使用 `ClaudeSDKClient` 實現連續對話功能：
+- 在 `MainWindow.__init__()` 中初始化持久的 `ClaudeSDKClient` 實例
+- Claude 會記住整個對話歷史，支援追問和延續話題
+- 使用 `ensure_client_connected()` 確保連接只在第一次使用時建立
+- 視窗關閉時自動清理資源（透過 `closeEvent()` 調用 `cleanup()`）
+
+#### 主要方法
+- `ensure_client_connected()`: 確保 client 已連接
+- `process_message(prompt)`: 發送訊息並接收 Claude 回應
+- `cleanup()`: 斷開 client 連接並清理資源
+- `closeEvent(event)`: 視窗關閉時自動清理
