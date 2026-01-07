@@ -5,6 +5,14 @@ from PySide6.QtWidgets import QApplication
 from qasync import QEventLoop
 from main_window import MainWindow
 
+# 設定 logging
+logging.basicConfig(
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    level=logging.INFO,
+    filename=None,
+    encoding="utf-8",
+)
+
 def main():
     app = QApplication(sys.argv)
 

@@ -1,5 +1,6 @@
 import logging
 import asyncio
+import sys
 from PySide6.QtWidgets import QMainWindow
 from claude_agent_sdk import ClaudeSDKClient, AssistantMessage, TextBlock, ClaudeAgentOptions
 from main_window_ui import Ui_MainWindow
@@ -54,7 +55,7 @@ You are a professional assistant whose native language is Taiwanese Traditional 
         # Activate loading indicator
         self.progressBar.setRange(0, 0)  # loading
         
-        logging.debug(f"收到訊息: {prompt}")
+        logging.info(f"收到訊息: {prompt}")
 
         # 確保 client 已連接
         await self._ensure_client_connected()
@@ -75,14 +76,22 @@ You are a professional assistant whose native language is Taiwanese Traditional 
         self.progressBar.setRange(0, 100)
 
     def closeEvent(self, event):
-        """視窗關閉時清理資源"""
-        if self.client_connected:
-            # 創建異步任務來斷開連接
-            asyncio.create_task(self.cleanup())
-        event.accept()
-
-    async def cleanup(self):
-        """清理資源"""
-        if self.client_connected:
-            await self.client.disconnect()
-            self.client_connected = False
+        """視窗關閉時直接退出程式"""
+        event.ignore() # 暫緩退出讓資源可以非同步清理
+        asyncio.create_task(self._cleanup_and_exit())
+        
+    async def _cleanup_and_exit(self):
+        """清理資源並直接退出應用程式"""
+        if(self.client_connected):
+            try:
+                await self.client.disconnect()
+            except RuntimeError as e:
+                # 忽略 anyio cancel scope 錯誤
+                # 應用程式退出時，作業系統會自動清理資源
+                logging.warning(f"清理時發生錯誤（已忽略）: {e}")
+            finally:
+                self.client_connected = False
+        
+        # 清理完成，直接終止程式
+        logging.info("退出應用。")
+        sys.exit(0)
