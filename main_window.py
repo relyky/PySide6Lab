@@ -23,6 +23,7 @@ You are a professional assistant whose native language is Taiwanese Traditional 
         # 初始化持久的 ClaudeSDKClient
         self.client = ClaudeSDKClient(options)
         self.client_connected = False
+        self.turn_count = 0 # 對話次數
 
         # 連接按鈕點擊事件
         self.btnSend.clicked.connect(self.on_send_clicked)
@@ -39,11 +40,14 @@ You are a professional assistant whose native language is Taiwanese Traditional 
         if not cleaned_input:
             return
   
-        # 處理訊息並顯示結果
-        await self.process_message(cleaned_input)
+        # 送出 prmopt
+        await self.process_query(cleaned_input)
 
         # 清空輸入框
         self.inputText.clear()
+        
+        # 等待結果
+        await self.process_response()
 
     async def _ensure_client_connected(self):
         """確保 client 已連接"""
@@ -51,19 +55,34 @@ You are a professional assistant whose native language is Taiwanese Traditional 
             await self.client.connect()
             self.client_connected = True
 
-    async def process_message(self, prompt: str):
-        # Activate loading indicator
-        self.progressBar.setRange(0, 0)  # loading
+    async def process_query(self, prompt: str):
+        """送出 prompt 給 Claude 進行處理"""
         
         logging.info(f"收到訊息: {prompt}")
+        
+        # UX 防呆
+        self.btnSend.setEnabled(False)
 
         # 確保 client 已連接
         await self._ensure_client_connected()
 
+		# 顯示輸入收到訊息
+        self.resultText.appendPlainText(f"[Turn {self.turn_count + 1}] 😀 You:")
+        self.resultText.appendPlainText(prompt + "\n")
+
         # 發送查詢（在同一個會話中）
         await self.client.query(prompt)
-
-        # Process response
+        self.turn_count += 1
+        
+        # UX 防呆
+        self.btnSend.setEnabled(True)
+                        
+    async def process_response(self):
+        """處理 Claude 的回應並顯示即時進度"""
+        # Activate loading indicator
+        self.progressBar.setRange(0, 0)  # loading
+        
+        self.resultText.appendPlainText(f"[Turn {self.turn_count}] 💭 Claude: ")        
         async for message in self.client.receive_response():
             if isinstance(message, AssistantMessage):
                 for block in message.content:
@@ -71,10 +90,10 @@ You are a professional assistant whose native language is Taiwanese Traditional 
 						# 顯示到結果區域
                         self.resultText.appendPlainText(block.text)
                         logging.info(f"回應訊息 [TextBlock]: {block.text}")
-                        
+    
         # Deactivate loading indicator
         self.progressBar.setRange(0, 100)
-
+                
     def closeEvent(self, event):
         """視窗關閉時直接退出程式"""
         event.ignore() # 暫緩退出讓資源可以非同步清理
