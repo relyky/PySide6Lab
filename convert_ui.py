@@ -28,4 +28,4 @@ def convert_ui_to_py(ui_file, py_file):
         return False
 
 if __name__ == '__main__':
-    convert_ui_to_py('main_window.ui', 'main_window_ui.py')
+    convert_ui_to_py('ui\main_window.ui', 'src\main_window_ui.py')

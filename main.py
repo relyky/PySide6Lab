@@ -3,7 +3,7 @@ import logging
 import asyncio
 from PySide6.QtWidgets import QApplication
 from qasync import QEventLoop
-from main_window import MainWindow
+from src.main_window import MainWindow
 
 # 設定 logging
 logging.basicConfig(

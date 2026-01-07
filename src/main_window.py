@@ -4,7 +4,7 @@ import sys
 from typing import Literal
 from PySide6.QtWidgets import QMainWindow
 from claude_agent_sdk import ClaudeSDKClient, AssistantMessage, TextBlock, ClaudeAgentOptions
-from main_window_ui import Ui_MainWindow
+from .main_window_ui import Ui_MainWindow
 
 # 定義類型 MsgOwner
 OwnerType = Literal['You', 'Claude', 'System']
