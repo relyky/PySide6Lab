@@ -81,28 +81,37 @@ You are a professional assistant whose native language is Taiwanese Traditional 
             # 發送查詢（在同一個會話中）
             await self.client.query(prompt)
         except Exception as e:
-            logging.exception('出現例外! ' + str(e))
-            self.display_message('System', turn_num, f"出現例外! {e}")
+            logging.exception('process_query 出現例外! ' + str(e))
+            self.display_message('System', turn_num, f"process_query 出現例外! {e}")
+            raise e
         finally:
             # UX 防呆
             self.btnSend.setEnabled(True)        
                         
     async def process_response(self, turn_num: int):
         """處理 Claude 的回應並顯示即時進度"""
-        # Activate loading indicator
-        self.progressBar.setRange(0, 0)  # loading
-        
-        # self.resultText.appendPlainText(f"[Turn {turn_num}] 💭 Claude: ")
-        async for message in self.client.receive_response():
-            if isinstance(message, AssistantMessage):
-                for block in message.content:
-                    if isinstance(block, TextBlock):
-						# 顯示到結果區域: [Turn {turn_num}] 💭 Claude:
-                        self.display_message('Claude', turn_num, block.text)
-                        logging.info(f"回應訊息 [TextBlock]: {block.text}")
-    
-        # Deactivate loading indicator
-        self.progressBar.setRange(0, 100)
+        try:
+            # Activate loading indicator
+            self.progressBar.setRange(0, 0)  # loading
+                            
+            # [Turn {turn_num}] 💭 Claude:
+            async for message in self.client.receive_response():
+                if isinstance(message, AssistantMessage):
+                    for block in message.content:
+                        if isinstance(block, TextBlock):
+						    # 顯示到結果區域: [Turn {turn_num}] 💭 Claude:
+                            logging.info(f"回應訊息 [TextBlock]: {block.text}")
+                            self.display_message('Claude', turn_num, block.text)
+                                        
+            logging.info(f"[After Response] 回應訊息結束")
+
+        except Exception as e:
+            logging.exception('process_response 出現例外! ' + str(e))
+            self.display_message('System', turn_num, f"process_response 出現例外! {e}")
+            raise e
+        finally:
+            # Deactivate loading indicator
+            self.progressBar.setRange(0, 100)                    
                 
     def closeEvent(self, event):
         """視窗關閉時直接退出程式"""
