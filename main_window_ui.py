@@ -18,7 +18,7 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
 from PySide6.QtWidgets import (QApplication, QMainWindow, QPlainTextEdit, QPushButton,
     QSizePolicy, QStatusBar, QWidget)
 
-class Ui_MainWindow(object):
+class MainWindow_Ui(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
