@@ -15,8 +15,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QMainWindow, QPlainTextEdit, QProgressBar,
-    QPushButton, QSizePolicy, QStatusBar, QWidget)
+from PySide6.QtWidgets import (QApplication, QHBoxLayout, QMainWindow, QPlainTextEdit,
+    QProgressBar, QPushButton, QSizePolicy, QSpacerItem,
+    QStatusBar, QVBoxLayout, QWidget)
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -25,27 +26,46 @@ class Ui_MainWindow(object):
         MainWindow.resize(610, 511)
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
-        self.btnSend = QPushButton(self.centralwidget)
-        self.btnSend.setObjectName(u"btnSend")
-        self.btnSend.setGeometry(QRect(480, 460, 82, 26))
-        self.inputText = QPlainTextEdit(self.centralwidget)
-        self.inputText.setObjectName(u"inputText")
-        self.inputText.setGeometry(QRect(40, 380, 521, 64))
+        self.verticalLayout = QVBoxLayout(self.centralwidget)
+        self.verticalLayout.setObjectName(u"verticalLayout")
         self.resultText = QPlainTextEdit(self.centralwidget)
         self.resultText.setObjectName(u"resultText")
-        self.resultText.setGeometry(QRect(10, 10, 591, 351))
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sizePolicy.setHorizontalStretch(0)
-        sizePolicy.setVerticalStretch(0)
-        sizePolicy.setHeightForWidth(self.resultText.sizePolicy().hasHeightForWidth())
-        self.resultText.setSizePolicy(sizePolicy)
-        self.resultText.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         self.resultText.setReadOnly(True)
+
+        self.verticalLayout.addWidget(self.resultText)
+
+        self.inputLayout = QVBoxLayout()
+        self.inputLayout.setObjectName(u"inputLayout")
         self.progressBar = QProgressBar(self.centralwidget)
         self.progressBar.setObjectName(u"progressBar")
-        self.progressBar.setGeometry(QRect(40, 360, 521, 23))
         self.progressBar.setValue(0)
         self.progressBar.setTextVisible(False)
+
+        self.inputLayout.addWidget(self.progressBar)
+
+        self.inputText = QPlainTextEdit(self.centralwidget)
+        self.inputText.setObjectName(u"inputText")
+        self.inputText.setMaximumSize(QSize(16777215, 80))
+
+        self.inputLayout.addWidget(self.inputText)
+
+        self.horizontalLayout = QHBoxLayout()
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout.addItem(self.horizontalSpacer)
+
+        self.btnSend = QPushButton(self.centralwidget)
+        self.btnSend.setObjectName(u"btnSend")
+
+        self.horizontalLayout.addWidget(self.btnSend)
+
+
+        self.inputLayout.addLayout(self.horizontalLayout)
+
+
+        self.verticalLayout.addLayout(self.inputLayout)
+
         MainWindow.setCentralWidget(self.centralwidget)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
