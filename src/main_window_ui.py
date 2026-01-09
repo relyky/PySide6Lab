@@ -51,6 +51,11 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout = QHBoxLayout()
         self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.btnUpload = QPushButton(self.centralwidget)
+        self.btnUpload.setObjectName(u"btnUpload")
+
+        self.horizontalLayout.addWidget(self.btnUpload)
+
         self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.horizontalLayout.addItem(self.horizontalSpacer)
@@ -78,6 +83,7 @@ class Ui_MainWindow(object):
 
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"MainWindow", None))
+        self.btnUpload.setText(QCoreApplication.translate("MainWindow", u"\u4e0a\u50b3\u6a94\u6848", None))
         self.btnSend.setText(QCoreApplication.translate("MainWindow", u"\u9001\u51fa", None))
     # retranslateUi
 

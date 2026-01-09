@@ -1,13 +1,17 @@
 import logging
 import asyncio
 import sys
+import os
 from typing import Literal
-from PySide6.QtWidgets import QMainWindow
+from PySide6.QtWidgets import QMainWindow, QFileDialog
 from claude_agent_sdk import ClaudeSDKClient, AssistantMessage, TextBlock, ClaudeAgentOptions
 from .main_window_ui import Ui_MainWindow
 
 # 定義類型 MsgOwner
 OwnerType = Literal['You', 'Claude', 'System']
+
+# 檔案大小限制: 1 MB
+MAX_FILE_SIZE = 1 * 1024 * 1024
 
 class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self):
@@ -35,6 +39,7 @@ You are a professional assistant whose native language is Taiwanese Traditional 
 
         # 連接按鈕點擊事件
         self.btnSend.clicked.connect(self.on_send_clicked)
+        self.btnUpload.clicked.connect(self.on_upload_clicked)
 
     def on_send_clicked(self):
         # 使用 asyncio 執行異步任務
@@ -141,11 +146,141 @@ You are a professional assistant whose native language is Taiwanese Traditional 
             self.display_latest_owner = owner
             self.display_latest_turn_num = turn_num
             title_changed = True
-        
-        # Determine the owner: 💭 Claude, 😀 You, 💀 System.    
+
+        # Determine the owner: 💭 Claude, 😀 You, 💀 System.
         if title_changed:
             self.resultText.appendPlainText(f"[Turn {turn_num}] {"😀 You: " if owner == "You" else "💭 Claude: " if owner == "Claude" else "💀 System: "}")
-        
-        # Display message    
+
+        # Display message
         self.resultText.appendPlainText(text_message)
+
+    def on_upload_clicked(self):
+        """處理檔案上傳按鈕點擊事件"""
+        # 開啟檔案選擇對話框
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "選擇檔案",
+            "",
+            "Text Files (*.csv *.json *.md)"
+        )
+
+        # 如果使用者取消選擇
+        if not file_path:
+            return
+
+        # 建立異步任務處理檔案
+        asyncio.create_task(self._process_uploaded_file(file_path))
+
+    def _validate_file(self, file_path: str) -> tuple[bool, str]:
+        """
+        驗證檔案大小與格式
+        Returns: (is_valid, error_message)
+        """
+        # 檢查檔案是否存在
+        if not os.path.exists(file_path):
+            return False, "檔案不存在"
+
+        # 檢查檔案大小
+        try:
+            file_size = os.path.getsize(file_path)
+            if file_size > MAX_FILE_SIZE:
+                size_mb = file_size / (1024 * 1024)
+                return False, f"檔案大小 ({size_mb:.2f} MB) 超過 1 MB 限制"
+        except OSError as e:
+            return False, f"無法讀取檔案大小: {e}"
+
+        # 檢查副檔名
+        _, ext = os.path.splitext(file_path)
+        ext = ext.lower()
+        if ext not in ['.csv', '.json', '.md']:
+            return False, f"不支援的檔案格式 {ext},僅支援 .csv, .json, .md"
+
+        return True, ""
+
+    def _read_file_content(self, file_path: str) -> str:
+        """
+        讀取檔案內容 (UTF-8 編碼)
+        Raises: ValueError 如果讀取失敗
+        """
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+            return content
+        except UnicodeDecodeError:
+            raise ValueError("檔案編碼錯誤,請確保檔案為 UTF-8 編碼")
+        except PermissionError:
+            raise ValueError("無法讀取檔案,請檢查檔案權限")
+        except Exception as e:
+            raise ValueError(f"讀取檔案時發生錯誤: {e}")
+
+    def _format_file_message(self, file_path: str, content: str) -> str:
+        """
+        格式化檔案訊息,加入檔案資訊標註
+        """
+        # 取得檔案資訊
+        file_name = os.path.basename(file_path)
+        file_size = os.path.getsize(file_path)
+        _, ext = os.path.splitext(file_path)
+
+        # 格式化檔案大小
+        if file_size < 1024:
+            size_str = f"{file_size} B"
+        elif file_size < 1024 * 1024:
+            size_str = f"{file_size / 1024:.1f} KB"
+        else:
+            size_str = f"{file_size / (1024 * 1024):.2f} MB"
+
+        # 判斷檔案類型
+        file_type = {
+            '.csv': 'CSV',
+            '.json': 'JSON',
+            '.md': 'Markdown'
+        }.get(ext.lower(), ext.upper())
+
+        # 組合訊息
+        message = f"""📎 檔案上傳
+- 檔名: {file_name}
+- 類型: {file_type}
+- 大小: {size_str}
+
+---
+{content}"""
+
+        return message
+
+    async def _process_uploaded_file(self, file_path: str):
+        """異步處理上傳的檔案"""
+        try:
+            # 禁用按鈕
+            self.btnUpload.setEnabled(False)
+            self.btnSend.setEnabled(False)
+
+            # 驗證檔案
+            is_valid, error_msg = self._validate_file(file_path)
+            if not is_valid:
+                self.display_message('System', 0, f"檔案驗證失敗: {error_msg}")
+                return
+
+            # 讀取檔案內容
+            try:
+                content = self._read_file_content(file_path)
+            except ValueError as e:
+                self.display_message('System', 0, str(e))
+                return
+
+            # 格式化訊息
+            formatted_message = self._format_file_message(file_path, content)
+
+            # 送給 Claude 分析
+            self.turn_count += 1
+            await self.process_query(formatted_message, self.turn_count)
+            await self.process_response(self.turn_count)
+
+        except Exception as e:
+            logging.exception('_process_uploaded_file 出現例外! ' + str(e))
+            self.display_message('System', 0, f"處理檔案時發生錯誤: {e}")
+        finally:
+            # 恢復按鈕狀態
+            self.btnUpload.setEnabled(True)
+            self.btnSend.setEnabled(True)
         

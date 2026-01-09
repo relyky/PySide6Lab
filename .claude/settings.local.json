@@ -4,7 +4,13 @@
       "Bash(where:*)",
       "Bash(dir:*)",
       "Bash(findstr:*)",
-      "Bash(tree:*)"
+      "Bash(tree:*)",
+      "Bash(openspec list:*)",
+      "Bash(openspec validate add-file-upload --strict)",
+      "Bash(uv run:*)",
+      "Bash(openspec show:*)",
+      "Bash(openspec archive add-file-upload:*)",
+      "Bash(openspec validate:*)"
     ]
   }
 }
