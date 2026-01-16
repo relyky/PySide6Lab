@@ -16,9 +16,12 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
-     <widget class="QPlainTextEdit" name="resultText">
+     <widget class="QTextBrowser" name="resultText">
       <property name="readOnly">
        <bool>true</bool>
+      </property>
+      <property name="openExternalLinks">
+       <bool>false</bool>
       </property>
      </widget>
     </item>

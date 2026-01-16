@@ -250,6 +250,15 @@ wheels = [
 ]
 
 [[package]]
+name = "markdown"
+version = "3.10"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7d/ab/7dd27d9d863b3376fcf23a5a13cb5d024aed1db46f963f1b5735ae43b3be/markdown-3.10.tar.gz", hash = "sha256:37062d4f2aa4b2b6b32aefb80faa300f82cc790cb949a35b8caede34f2b68c0e", size = 364931, upload-time = "2025-11-03T19:51:15.007Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/70/81/54e3ce63502cd085a0c556652a4e1b919c45a446bd1e5300e10c44c8c521/markdown-3.10-py3-none-any.whl", hash = "sha256:b5b99d6951e2e4948d939255596523444c0e677c669700b1d17aa4a8a464cb7c", size = 107678, upload-time = "2025-11-03T19:51:13.887Z" },
+]
+
+[[package]]
 name = "mcp"
 version = "1.25.0"
 source = { registry = "https://pypi.org/simple" }
@@ -421,6 +430,7 @@ dependencies = [
     { name = "claude-agent-sdk" },
     { name = "pyside6" },
     { name = "qasync" },
+    { name = "qmarkdownview" },
 ]
 
 [package.metadata]
@@ -428,6 +438,7 @@ requires-dist = [
     { name = "claude-agent-sdk", specifier = ">=0.1.18" },
     { name = "pyside6", specifier = ">=6.10.1" },
     { name = "qasync", specifier = ">=0.27.1" },
+    { name = "qmarkdownview", specifier = ">=0.2" },
 ]
 
 [[package]]
@@ -465,6 +476,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ec/b2/5be08597dbbf331edb69478eae2f8dd511834cebf56a183b442e7437f8e0/qasync-0.28.0.tar.gz", hash = "sha256:6f7f1f18971f59cb259b107218269ba56e3ad475ec456e54714b426a6e30b71d", size = 14010, upload-time = "2025-08-28T01:31:36.785Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e5/84/0ce4cd946f6e958428c87d5accac35df70f81607e45ba4919947d0762d63/qasync-0.28.0-py3-none-any.whl", hash = "sha256:21faba8d047c717008378f5ac29ea58c32a8128528629e4afd57c59b768dba0f", size = 16188, upload-time = "2025-08-28T01:31:35.591Z" },
+]
+
+[[package]]
+name = "qmarkdownview"
+version = "0.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "markdown" },
+    { name = "pyside6" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f1/83/e98cf135e150e6b63666d071d1997a50bb079e4505ff04dbb383656c7f08/QMarkdownView-0.2.tar.gz", hash = "sha256:57f647472929c5bfd01de11e70e00a16a573a8b85353b48c31fc9b0a569f390b", size = 1950567, upload-time = "2023-12-10T07:13:55.155Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a0/10/3dcf599146a68064d33156406cb866cdfe606ebe117356412e6cdbf85625/QMarkdownView-0.2-py3-none-any.whl", hash = "sha256:645bb0010a8d21488edbd3767e6d63d06f437e0b1317252763ce2529ec8953e8", size = 2023390, upload-time = "2023-12-10T07:13:52.57Z" },
 ]
 
 [[package]]

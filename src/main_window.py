@@ -17,8 +17,31 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
         self.setupUi(self)
-        
+
+        # 替換 resultText 為 QMarkdownView
+        from QMarkdownView import MarkdownView, LinkMiddlewarePolicy
+
+        markdown_view = MarkdownView(self.centralwidget)
+        markdown_view.setObjectName("resultText")
+
+        # 設定 Markdown 擴展
+        markdown_view.setExtensions([
+            "markdown.extensions.tables",          # 表格支援
+            "markdown.extensions.extra",           # 額外功能
+            "markdown.extensions.fenced_code",     # 程式碼區塊
+            "markdown.extensions.codehilite",      # 代碼高亮
+        ])
+
+        # 設定連結行為 (在新分頁開啟)
+        markdown_view.setLinkMiddlewarePolicy(LinkMiddlewarePolicy.OpenNewTab)
+
+        # 替換佈局中的元件
+        self.verticalLayout.replaceWidget(self.resultText, markdown_view)
+        self.resultText.deleteLater()
+        self.resultText = markdown_view
+
         # 用於 display_message 函式
+        self.conversation_history = ""  # 累積對話歷史
         self.display_latest_owner = None
         self.display_latest_turn_num = None
         
@@ -140,19 +163,31 @@ You are a professional assistant whose native language is Taiwanese Traditional 
         sys.exit(0)
 
     def display_message(self, owner: OwnerType, turn_num: int, text_message: str):
-        """用於統一顯示結果訊息"""
+        """用於統一顯示結果訊息 (Markdown 格式)"""
         title_changed = False
         if self.display_latest_owner is None or self.display_latest_owner != owner or self.display_latest_turn_num != turn_num:
             self.display_latest_owner = owner
             self.display_latest_turn_num = turn_num
             title_changed = True
 
-        # Determine the owner: 💭 Claude, 😀 You, 💀 System.
-        if title_changed:
-            self.resultText.appendPlainText(f"[Turn {turn_num}] {"😀 You: " if owner == "You" else "💭 Claude: " if owner == "Claude" else "💀 System: "}")
+        # 定義 emoji
+        emojis = {
+            'You': '😀',
+            'Claude': '💭',
+            'System': '💀'
+        }
 
-        # Display message
-        self.resultText.appendPlainText(text_message)
+        # 累加標題 (Markdown 格式)
+        if title_changed:
+            emoji = emojis.get(owner, '')
+            # 使用 Markdown 粗體語法 (**text**)
+            self.conversation_history += f"\n\n**[Turn {turn_num}] {emoji} {owner}:**\n\n"
+
+        # 累加訊息內容 (已是 Markdown 格式,直接附加)
+        self.conversation_history += text_message + "\n"
+
+        # 重新渲染整個對話歷史
+        self.resultText.setValue(self.conversation_history)
 
     def on_upload_clicked(self):
         """處理檔案上傳按鈕點擊事件"""
